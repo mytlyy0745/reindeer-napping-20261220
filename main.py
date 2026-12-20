@@ -436,9 +436,44 @@ def reindeer(cv):
     cv.line(708, 840, 748, 852, 12, RED)
 
 
+def aurora(cv):
+    """Northern-lights ribbons sweeping the upper-right sky: translucent
+    sine bands (teal core, green and violet fringes) with faint curtain
+    streaks, so the dark empty sky gains Christmas magic and depth
+    without competing with the moon or the Z's."""
+    bands = [
+        # (base_y, amplitude, thickness, color, alpha, phase)
+        (150, 46, 92, C("2ee6a8"), 0.15, 0.0),
+        (196, 52, 66, C("7cffb2"), 0.12, 0.9),
+        (112, 40, 58, C("9b6bff"), 0.11, 1.7),
+    ]
+    for base_y, amp, thick, col, alpha, phase in bands:
+        top, bot = [], []
+        for i in range(41):
+            x = 290 + (W - 290) * i / 40
+            # fade the ribbon in from the left so it never hits the moon
+            y = base_y + amp * math.sin(i / 40 * math.pi * 1.6 + phase)
+            taper = min(1.0, i / 7) * (0.55 + 0.45 * math.sin(i / 40 * math.pi))
+            top.append((x, y - thick * taper / 2))
+            bot.append((x, y + thick * taper / 2))
+        cv.polygon(top + bot[::-1], col, alpha=alpha)
+        # bright core line along the ribbon's spine
+        spine = [(290 + (W - 290) * i / 40,
+                  base_y + amp * math.sin(i / 40 * math.pi * 1.6 + phase))
+                 for i in range(41)]
+        cv.polyline(spine, 5, col, alpha=alpha + 0.09)
+    # faint vertical curtain streaks hanging from the main band
+    for i in range(26):
+        x = 430 + i * 23
+        y = 150 + 46 * math.sin((x - 290) / (W - 290) * math.pi * 1.6)
+        cv.line(x, y + 8, x - 14, y + 86 + 26 * math.sin(i * 1.3),
+                9, C("2ee6a8"), alpha=0.055)
+
+
 def draw():
     cv = Canvas(W, H)
     cv.vgradient([(0.0, SKY_TOP), (0.45, SKY_MID), (0.72, SKY_LOW), (1.0, SKY_LOW)])
+    aurora(cv)
 
     # stars (deterministic scatter)
     seed = 1234567
