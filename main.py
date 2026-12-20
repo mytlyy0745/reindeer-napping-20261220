@@ -402,8 +402,8 @@ def reindeer(cv):
         cv.circle(bx, by, 15, WHITE)
 
     # harness: collar with bells, girth strap, sagging traces to sleigh
-    cv.curve((640, 600), (700, 640), (742, 596), 11, BROWN_DK)   # traces
-    cv.curve((655, 655), (712, 700), (748, 620), 11, BROWN_DK)
+    # (the slack traces themselves are drawn after the girth strap below,
+    #  on top of the body, so the reindeer-to-sleigh link actually reads)
     cv.polygon([(372, 548), (424, 572), (404, 736), (352, 716)], OUTLINE)
     cv.polygon([(378, 556), (416, 576), (398, 726), (360, 708)], RED)
     for bx, by in [(392, 612), (388, 662), (384, 706)]:
@@ -414,6 +414,19 @@ def reindeer(cv):
     cv.polygon([(547, 536), (577, 539), (583, 752), (553, 758)], RED_DK)
     cv.circle(565, 640, 16, GOLD)
     cv.circle(560, 635, 5, GOLD_LT)
+    # slack traces draped over the rump to the sleigh's front curl:
+    # thick red straps with a dark outline so they read against the
+    # brown body, sagging because nobody is pulling anything tonight
+    for p0, p1, p2 in [((565, 548), (658, 598), (738, 540)),
+                       ((572, 648), (672, 708), (744, 598))]:
+        cv.curve(p0, p1, p2, 23, OUTLINE)
+        cv.curve(p0, p1, p2, 15, RED)
+        cv.curve(p0, p1, p2, 6, C("e84a5f"))
+    # gold connector rings where the traces meet girth and sleigh
+    for rx, ry in [(565, 548), (738, 540), (572, 648), (744, 598)]:
+        cv.circle(rx, ry, 15, OUTLINE)
+        cv.circle(rx, ry, 11, GOLD)
+        cv.circle(rx, ry, 5, RED_DK)
     # one strap unbuckled, dangling in the snow with its buckle
     cv.curve((575, 745), (610, 820), (668, 838), 20, OUTLINE)
     cv.curve((575, 745), (610, 820), (668, 838), 13, RED)
